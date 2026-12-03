@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminal VIP — Heurístika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../static/style.css" />
+</head>
+<body>
+  <div id="cursorSpotlight" class="cursor-spotlight" aria-hidden="true"></div>
+  <div id="hkToastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Main Header (Clean XM White Navbar) -->
+  <header class="navbar no-print">
+    <div class="container nav-inner" style="padding-top:12px; padding-bottom:12px;">
+      <a href="../index.html" class="brand">
+        <span class="brand-hex" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.6"/>
+            <path d="M7 15.5L10.5 11.5L13.5 13.5L17.5 8.5" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="17.5" cy="8.5" r="1.6" fill="#10b981"/>
+          </svg>
+        </span>
+        <span class="brand-name">Heurístika</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Principal" style="gap:24px;">
+        <a href="../index.html" class="nav-item ">Início</a>
+        <a href="../carteiras/" class="nav-item ">Carteiras</a>
+        <a href="../academia/" class="nav-item ">Academia</a>
+        <a href="../index.html#planos" class="nav-item">Planos</a>
+      </nav>
+
+      <div class="nav-cta">
+        
+          <a href="../vip/" class="btn btn-sm btn-electric nav-btn-active">Sinais VIP</a>
+          <a href="#logout" data-static-vip-logout="1" class="btn btn-sm btn-outline">Sair</a>
+        
+      </div>
+    </div>
+  </header>
+
+  <main>
+    
+      
+    
+
+    
+<section class="container section-wrap">
+  <!-- Header Institucional do Terminal VIP -->
+  <div class="section-head" style="margin-bottom:20px;">
+    <div>
+      <div class="hero-pill" style="margin-bottom:10px;">
+        <span class="live-dot-pulse" style="display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--electric);"></span>
+        <span>ASSINANTE ATIVO • PLANO ANUAL • VÁLIDO ATÉ 2027-12-03</span>
+      </div>
+      <h1 style="margin:0; font-size:clamp(1.65rem, 3vw, 2.3rem); letter-spacing:-0.03em;">Painel VIP em Tempo Real</h1>
+      <p style="margin:6px 0 0; color:var(--text-soft); font-size:0.94rem;">
+        Olá, <strong>Assinante VIP Anual</strong>. Terminal completo com sinais auditados, cálculo de posição e histórico verificado.
+      </p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <button type="button" id="btnVarreduraMercado" class="btn btn-sm btn-electric btn-trigger-scan" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:linear-gradient(135deg, #10b981 0%, #059669 100%); border:none; box-shadow:0 2px 10px rgba(16,185,129,0.35); cursor:pointer;">
+        <span id="scanBtnIcon">⚡</span>
+        <span id="scanBtnText">Executar Varredura</span>
+      </button>
+      <a href="../carteiras/" class="btn btn-sm btn-outline">Carteiras Gerenciadas</a>
+      <a href="https://t.me/+tT0f0U1el6IzMTUx" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Canal VIP Telegram ↗</a>
+      <a href="https://wa.me/5511983715318" target="_blank" rel="noopener" class="btn btn-sm btn-outline">Suporte</a>
+    </div>
+  </div>
+
+  <!-- Barra de Varredura Rápida (Sem Login) -->
+  <div class="card" style="margin: 0 0 24px; padding: 14px 20px; border-radius: 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <span class="live-dot-pulse" style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#10b981;"></span>
+      <div>
+        <div style="font-size: 0.92rem; font-weight: 700; color: var(--text);">Robô de Varredura Quantitativo • Acesso Livre</div>
+        <div id="liveScanStatusText" style="font-size: 0.8rem; color: var(--text-soft);">Varredura real em tempo real (EMA9/21 + RSI14 + ATR14 + Score ≥ 60) sem precisar de login.</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button type="button" id="btnClearLiveSignals" class="btn btn-xs btn-outline" style="display:none;">Limpar sinais ao vivo</button>
+      <button type="button" class="btn btn-sm btn-electric btn-trigger-scan" style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+        <span>🤖</span> <span>Escanear Mercado Agora</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtro por Categoria -->
+  <div class="filter-bar" style="justify-content:flex-start; margin-bottom:20px;">
+    
+      <a href="../vip/index.html?categoria=Todos" class="pill active">Todos</a>
+    
+      <a href="../vip/index.html?categoria=A%C3%A7%C3%B5es" class="pill ">Ações</a>
+    
+      <a href="../vip/index.html?categoria=ETFs" class="pill ">ETFs</a>
+    
+      <a href="../vip/index.html?categoria=Fundos" class="pill ">Fundos</a>
+    
+      <a href="../vip/index.html?categoria=Futuros" class="pill ">Futuros</a>
+    
+      <a href="../vip/index.html?categoria=Forex" class="pill ">Forex</a>
+    
+      <a href="../vip/index.html?categoria=Cripto" class="pill ">Cripto</a>
+    
+      <a href="../vip/index.html?categoria=%C3%8Dndices" class="pill ">Índices</a>
+    
+  </div>
+
+  <!-- KPIs -->
+  <section class="kpi-grid" style="margin-top:0;">
+    <div class="kpi-card">
+      <div class="kpi-label">Taxa de Acerto (Todos)</div>
+      <div class="kpi-value text-green tabular">66.7%</div>
+      <div class="kpi-sub">3 sinais encerrados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Acertos (TP1 / TP2)</div>
+      <div class="kpi-value text-green tabular">2</div>
+      <div class="kpi-sub mono">TP1: 1 • TP2: 1</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Stops &amp; Retorno Acumulado</div>
+      <div class="kpi-value text-green tabular">
+        +5.12%
+      </div>
+      <div class="kpi-sub mono text-red">1 stop(s) registrado(s)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Sinais em Aberto</div>
+      <div class="kpi-value text-amber tabular">5</div>
+      <div class="kpi-sub">100% desbloqueados em tempo real</div>
+    </div>
+  </section>
+
+  <!-- Calculadora Recolhível para Iniciantes (não polui o topo) -->
+  <details id="riskCalcAccordion" style="margin:20px 0 28px; border:1px solid var(--border); border-radius:12px; background:rgba(15,23,42,0.6); padding:12px 16px;">
+    <summary style="cursor:pointer; font-weight:700; font-size:0.95rem; color:var(--text); display:flex; justify-content:space-between; align-items:center; list-style:none;">
+      <span>🧮 Calculadora: Quanto investir em cada sinal? (clique para abrir)</span>
+      <span class="badge badge-cat">Opcional</span>
+    </summary>
+    <div class="term-panel calc-grid" id="riskCalcSection" style="margin-top:14px; margin-bottom:0; border:none; padding:8px 0 0;">
+    <div>
+      <div class="term-panel-head" style="margin-bottom:12px;">
+        <div>
+          <div class="term-kicker">GESTÃO DE RISCO QUANTITATIVA</div>
+          <h2 class="term-title">Calculadora de Lote &amp; Posição</h2>
+        </div>
+        <span class="badge badge-buy mono" id="calcRRBadge">R:R —</span>
+      </div>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label for="calcSignalSelect">Operação / Sinal de Referência</label>
+        <select id="calcSignalSelect">
+          
+            <option value="12"
+                    data-ativo="PETR4"
+                    data-dir="VENDA"
+                    data-entry="41.41"
+                    data-sl="41.89"
+                    data-tp1="40.84"
+                    data-tp2="40.39">
+              #12 • PETR4 (VENDA) — Entrada 41,41
+            </option>
+          
+            <option value="11"
+                    data-ativo="VALE3"
+                    data-dir="COMPRA"
+                    data-entry="57.85"
+                    data-sl="57.32"
+                    data-tp1="58.49"
+                    data-tp2="58.98">
+              #11 • VALE3 (COMPRA) — Entrada 57,85
+            </option>
+          
+            <option value="10"
+                    data-ativo="AUD/USD"
+                    data-dir="VENDA"
+                    data-entry="0.6613"
+                    data-sl="0.6653"
+                    data-tp1="0.6566"
+                    data-tp2="0.6529">
+              #10 • AUD/USD (VENDA) — Entrada 0,6613
+            </option>
+          
+            <option value="9"
+                    data-ativo="MXRF11"
+                    data-dir="VENDA"
+                    data-entry="8.83"
+                    data-sl="8.88"
+                    data-tp1="8.77"
+                    data-tp2="8.72">
+              #9 • MXRF11 (VENDA) — Entrada 8,83
+            </option>
+          
+            <option value="8"
+                    data-ativo="SOL/USD"
+                    data-dir="COMPRA"
+                    data-entry="212.5"
+                    data-sl="204.0"
+                    data-tp1="224.0"
+                    data-tp2="236.0">
+              #8 • SOL/USD (COMPRA) — Entrada 212,50
+            </option>
+          
+          <option value="custom">Parâmetros Manuais (Personalizado)</option>
+        </select>
+      </div>
+
+      <div class="form-grid" style="gap:12px;">
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="calcCapital">Banca / Capital</label>
+          <div style="display:flex; gap:6px;">
+            <select id="calcCurrency" style="width:76px; flex-shrink:0;">
+              <option value="BRL">R$</option>
+              <option value="USD">US$</option>
+            </select>
+            <input id="calcCapital" type="number" min="1" step="100" value="10000" class="mono" />
+          </div>
+          <div class="preset-chips" style="margin-top:5px;">
+            <button type="button" class="preset-chip calc-cap-preset" data-v="1000">1k</button>
+            <button type="button" class="preset-chip calc-cap-preset" data-v="10000">10k</button>
+            <button type="button" class="preset-chip calc-cap-preset" data-v="50000">50k</button>
+            <button type="button" class="preset-chip calc-cap-preset" data-v="100000">100k</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="calcRiskPct">Risco por Operação (%)</label>
+          <input id="calcRiskPct" type="number" min="0.1" max="25" step="0.1" value="1.0" class="mono" />
+          <div class="preset-chips" style="margin-top:5px;">
+            <button type="button" class="preset-chip calc-risk-preset" data-v="0.5">0.5%</button>
+            <button type="button" class="preset-chip calc-risk-preset" data-v="1.0">1.0%</button>
+            <button type="button" class="preset-chip calc-risk-preset" data-v="2.0">2.0%</button>
+            <button type="button" class="preset-chip calc-risk-preset" data-v="3.0">3.0%</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="calcEntryInput">Entrada</label>
+          <input id="calcEntryInput" type="number" step="any" class="mono" value="100" />
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="calcSlInput">Stop Loss (SL)</label>
+          <input id="calcSlInput" type="number" step="any" class="mono" value="95" />
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+      <div class="calc-out-grid">
+        <div class="calc-stat">
+          <div class="calc-stat-lbl">Risco Financeiro Máx.</div>
+          <div class="calc-stat-val text-red tabular" id="outRiskMoney">R$ 100,00</div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-lbl">Distância até o Stop</div>
+          <div class="calc-stat-val text-amber tabular" id="outStopDist">5,00%</div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-lbl">Tamanho da Posição (Nocional)</div>
+          <div class="calc-stat-val text-green tabular" id="outPosSize">R$ 2.000,00</div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-lbl">Qtd. / Unidades do Ativo</div>
+          <div class="calc-stat-val tabular" id="outUnits">20,0000</div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-lbl">Alavancagem Implícita</div>
+          <div class="calc-stat-val tabular" id="outLeverage">0,20x</div>
+        </div>
+        <div class="calc-stat">
+          <div class="calc-stat-lbl">Retorno Alvo (TP1 / TP2)</div>
+          <div class="calc-stat-val text-green tabular" id="outTargetsMoney" style="font-size:0.95rem;">—</div>
+        </div>
+      </div>
+      <div class="mono" style="font-size:0.73rem; color:var(--muted);">
+        Fórmula: <span style="color:var(--text-soft);">Posição = (Banca × Risco%) ÷ |Entrada - SL| / Entrada</span>. Limite de ruína protegido.
+      </div>
+    </div>
+    </div>
+  </details>
+
+  <!-- Sinais em Aberto 100% Liberados -->
+  <div class="filter-toolbar">
+    <div>
+      <h2 style="margin:0; font-size:1.35rem; letter-spacing:-0.02em;">Sinais em Aberto (100% Liberados)</h2>
+      <span class="section-sub mono" id="openCountSub">5 ativos monitorados</span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <input type="search" id="vipSearchInput" class="search-input" placeholder="Buscar ativo (ex: SOL, BTC)..." />
+      <div class="seg-group" id="vipDirFilter">
+        <button type="button" class="seg-btn btn-xs active" data-dir="ALL">Todas</button>
+        <button type="button" class="seg-btn btn-xs" data-dir="COMPRA">Compra</button>
+        <button type="button" class="seg-btn btn-xs" data-dir="VENDA">Venda</button>
+      </div>
+    </div>
+  </div>
+
+  
+    <div class="signals-grid" id="vipOpenGrid" style="margin-bottom:34px;">
+      
+        
+        
+        
+        
+        
+          
+          
+          
+        
+        
+        
+        
+        
+
+        <article class="signal-card vip-signal-item"
+                 data-ativo="PETR4"
+                 data-cat="AÇÕES"
+                 data-dir="VENDA">
+          <div class="signal-top">
+            <span class="badge badge-cat">AÇÕES</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge badge-sell">VENDA</span>
+              <span class="badge badge-open mono">R:R 1:2.1</span>
+              <span class="badge badge-vip">VIP</span>
+              
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+            <h3 class="asset-title" style="margin-bottom:10px;">PETR4</h3>
+            <span class="mono text-green" style="font-size:0.82rem; font-weight:700;">
+              +0.00% agora
+            </span>
+          </div>
+
+          <div class="levels-grid">
+            <div class="level-box"><span>Preço de Entrada</span>41,41</div>
+            <div class="level-box"><span>Limite de Perda (Stop)</span><strong class="text-red">41,89</strong></div>
+            <div class="level-box"><span>1º Alvo (Lucro Parcial)</span><strong class="text-green">40,84</strong></div>
+            <div class="level-box"><span>2º Alvo (Lucro Cheio)</span><strong class="text-green">40,39</strong></div>
+          </div>
+
+          <!-- Visual Risk/Reward Ladder -->
+          <div class="ladder-wrap">
+            <div class="ladder-head">
+              <span class="text-red">STOP</span>
+              <span style="color:var(--text-soft);">Atual: <strong>41,41</strong></span>
+              <span class="text-green">ALVO TP2</span>
+            </div>
+            <div class="ladder-track">
+              <div class="ladder-risk-fill" style="width:32.0%;"></div>
+              <div class="ladder-gain-fill" style="left:32.0%; width:68.0%;"></div>
+              <div class="ladder-pin" style="left:32.0%;" title="Entrada"></div>
+              <div class="ladder-pin" style="left:70.0%; background:#34d399;" title="TP1"></div>
+              <div class="ladder-pin-live" style="left:32.0%;" title="Preço Atual"></div>
+            </div>
+            <div class="ladder-labels">
+              <span>SL</span>
+              <span>Entrada</span>
+              <span>TP1</span>
+              <span>TP2</span>
+            </div>
+          </div>
+
+          
+            <p style="margin:10px 0 0; font-size:0.81rem; color:#cbd5e1; line-height:1.45;">Score Analista: 83/100 | EMA9&lt;21 | RSI 34.52 | Fonte: Yahoo</p>
+          
+
+          <div style="margin-top:10px; font-size:0.74rem; color:var(--muted); display:flex; justify-content:space-between;" class="mono">
+            <span>#12 • ROBO</span>
+            <span>03/12/2026 11:14</span>
+          </div>
+
+          <div class="signal-actions" style="flex-wrap:wrap;">
+            <button type="button"
+                    class="btn btn-xs btn-ghost copy-signal-btn"
+                    style="flex:1;"
+                    data-copy="HEURÍSTIKA VIP | #12 PETR4 (VENDA)&#10;Entrada: 41,41 | SL: 41,89&#10;TP1: 40,84 | TP2: 40,39 | R:R 1:2.1">
+              Copiar Sinal
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-electric load-calc-btn"
+                    style="flex:1;"
+                    data-id="12"
+                    data-entry="41.41"
+                    data-sl="41.89"
+                    data-tp1="40.84"
+                    data-tp2="40.39">
+              Calcular Lote
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-outline hk-share-wa"
+                    title="Compartilhar no WhatsApp"
+                    data-share="HEURÍSTIKA VIP | #12 PETR4 (VENDA)&#10;Entrada: 41,41 | SL: 41,89&#10;TP1: 40,84 | TP2: 40,39 | R:R 1:2.1">
+              WhatsApp
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-outline hk-share-tg"
+                    title="Compartilhar no Telegram"
+                    data-share="HEURÍSTIKA VIP | #12 PETR4 (VENDA)&#10;Entrada: 41,41 | SL: 41,89&#10;TP1: 40,84 | TP2: 40,39 | R:R 1:2.1">
+              Telegram
+            </button>
+          </div>
+        </article>
+      
+        
+        
+        
+        
+        
+          
+          
+          
+        
+        
+        
+        
+        
+
+        <article class="signal-card vip-signal-item"
+                 data-ativo="VALE3"
+                 data-cat="AÇÕES"
+                 data-dir="COMPRA">
+          <div class="signal-top">
+            <span class="badge badge-cat">AÇÕES</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge badge-buy">COMPRA</span>
+              <span class="badge badge-open mono">R:R 1:2.1</span>
+              <span class="badge badge-vip">VIP</span>
+              
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+            <h3 class="asset-title" style="margin-bottom:10px;">VALE3</h3>
+            <span class="mono text-green" style="font-size:0.82rem; font-weight:700;">
+              +0.00% agora
+            </span>
+          </div>
+
+          <div class="levels-grid">
+            <div class="level-box"><span>Preço de Entrada</span>57,85</div>
+            <div class="level-box"><span>Limite de Perda (Stop)</span><strong class="text-red">57,32</strong></div>
+            <div class="level-box"><span>1º Alvo (Lucro Parcial)</span><strong class="text-green">58,49</strong></div>
+            <div class="level-box"><span>2º Alvo (Lucro Cheio)</span><strong class="text-green">58,98</strong></div>
+          </div>
+
+          <!-- Visual Risk/Reward Ladder -->
+          <div class="ladder-wrap">
+            <div class="ladder-head">
+              <span class="text-red">STOP</span>
+              <span style="color:var(--text-soft);">Atual: <strong>57,85</strong></span>
+              <span class="text-green">ALVO TP2</span>
+            </div>
+            <div class="ladder-track">
+              <div class="ladder-risk-fill" style="width:31.9%;"></div>
+              <div class="ladder-gain-fill" style="left:31.9%; width:68.1%;"></div>
+              <div class="ladder-pin" style="left:31.9%;" title="Entrada"></div>
+              <div class="ladder-pin" style="left:70.5%; background:#34d399;" title="TP1"></div>
+              <div class="ladder-pin-live" style="left:31.9%;" title="Preço Atual"></div>
+            </div>
+            <div class="ladder-labels">
+              <span>SL</span>
+              <span>Entrada</span>
+              <span>TP1</span>
+              <span>TP2</span>
+            </div>
+          </div>
+
+          
+            <p style="margin:10px 0 0; font-size:0.81rem; color:#cbd5e1; line-height:1.45;">Score Analista: 86/100 | EMA9&gt;21 | RSI 55.65 | Fonte: Yahoo</p>
+          
+
+          <div style="margin-top:10px; font-size:0.74rem; color:var(--muted); display:flex; justify-content:space-between;" class="mono">
+            <span>#11 • ROBO</span>
+            <span>03/12/2026 11:14</span>
+          </div>
+
+          <div class="signal-actions" style="flex-wrap:wrap;">
+            <button type="button"
+                    class="btn btn-xs btn-ghost copy-signal-btn"
+                    style="flex:1;"
+                    data-copy="HEURÍSTIKA VIP | #11 VALE3 (COMPRA)&#10;Entrada: 57,85 | SL: 57,32&#10;TP1: 58,49 | TP2: 58,98 | R:R 1:2.1">
+              Copiar Sinal
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-electric load-calc-btn"
+                    style="flex:1;"
+                    data-id="11"
+                    data-entry="57.85"
+                    data-sl="57.32"
+                    data-tp1="58.49"
+                    data-tp2="58.98">
+              Calcular Lote
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-outline hk-share-wa"
+                    title="Compartilhar no WhatsApp"
+                    data-share="HEURÍSTIKA VIP | #11 VALE3 (COMPRA)&#10;Entrada: 57,85 | SL: 57,32&#10;TP1: 58,49 | TP2: 58,98 | R:R 1:2.1">
+              WhatsApp
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-outline hk-share-tg"
+                    title="Compartilhar no Telegram"
+                    data-share="HEURÍSTIKA VIP | #11 VALE3 (COMPRA)&#10;Entrada: 57,85 | SL: 57,32&#10;TP1: 58,49 | TP2: 58,98 | R:R 1:2.1">
+              Telegram
+            </button>
+          </div>
+        </article>
+      
+        
+        
+        
+        
+        
+          
+          
+          
+        
+        
+        
+        
+        
+
+        <article class="signal-card vip-signal-item"
+                 data-ativo="AUD/USD"
+                 data-cat="FOREX"
+                 data-dir="VENDA">
+          <div class="signal-top">
+            <span class="badge badge-cat">FOREX</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge badge-sell">VENDA</span>
+              <span class="badge badge-open mono">R:R 1:2.1</span>
+              <span class="badge badge-vip">VIP</span>
+              
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+            <h3 class="asset-title" style="margin-bottom:10px;">AUD/USD</h3>
+            <span class="mono text-green" style="font-size:0.82rem; font-weight:700;">
+              +0.00% agora
+            </span>
+          </div>
+
+          <div class="levels-grid">
+            <div class="level-box"><span>Preço de Entrada</span>0,6613</div>
+            <div class="level-box"><span>Limite de Perda (Stop)</span><strong class="text-red">0,6653</strong></div>
+            <div class="level-box"><span>1º Alvo (Lucro Parcial)</span><strong class="text-green">0,6566</strong></div>
+            <div class="level-box"><span>2º Alvo (Lucro Cheio)</span><strong class="text-green">0,6529</strong></div>
+          </div>
+
+          <!-- Visual Risk/Reward Ladder -->
+          <div class="ladder-wrap">
+            <div class="ladder-head">
+              <span class="text-red">STOP</span>
+              <span style="color:var(--text-soft);">Atual: <strong>0,6613</strong></span>
+              <span class="text-green">ALVO TP2</span>
+            </div>
+            <div class="ladder-track">
+              <div class="ladder-risk-fill" style="width:32.3%;"></div>
+              <div class="ladder-gain-fill" style="left:32.3%; width:67.7%;"></div>
+              <div class="ladder-pin" style="left:32.3%;" title="Entrada"></div>
+              <div class="ladder-pin" style="left:70.2%; background:#34d399;" title="TP1"></div>
+              <div class="ladder-pin-live" style="left:32.3%;" title="Preço Atual"></div>
+            </div>
+            <div class="ladder-labels">
+              <span>SL</span>
+              <span>Entrada</span>
+              <span>TP1</span>
+              <span>TP2</span>
+            </div>
+          </div>
+
+          
+            <p style="margin:10px 0 0; font-size:0.81rem; color:#cbd5e1; line-height:1.45;">Score Analista: 87/100 | EMA9&lt;21 | RSI 36.06 | Fonte: Yahoo</p>
+          
+
+          <div style="margin-top:10px; font-size:0.74rem; color:var(--muted); display:flex; justify-content:space-between;" class="mono">
+            <span>#10 • ROBO</span>
+            <span>03/12/2026 11:14</span>
+          </div>
+
+          <div class="signal-actions" style="flex-wrap:wrap;">
+            <button type="button"
+                    class="btn btn-xs btn-ghost copy-signal-btn"
+                    style="flex:1;"
+                    data-copy="HEURÍSTIKA VIP | #10 AUD/USD (VENDA)&#10;Entrada: 0,6613 | SL: 0,6653&#10;TP1: 0,6566 | TP2: 0,6529 | R:R 1:2.1">
+              Copiar Sinal
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-electric load-calc-btn"
+                    style="flex:1;"
+                    data-id="10"
+                    data-entry="0.6613"
+                    data-sl="0.6653"
+                    data-tp1="0.6566"
+                    data-tp2="0.6529">
+              Calcular Lote
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-outline hk-share-wa"
+                    title="Compartilhar no WhatsApp"
+                    data-share="HEURÍSTIKA VIP | #10 AUD/USD (VENDA)&#10;Entrada: 0,6613 | SL: 0,6653&#10;TP1: 0,6566 | TP2: 0,6529 | R:R 1:2.1">
+              WhatsApp
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-outline hk-share-tg"
+                    title="Compartilhar no Telegram"
+                    data-share="HEURÍSTIKA VIP | #10 AUD/USD (VENDA)&#10;Entrada: 0,6613 | SL: 0,6653&#10;TP1: 0,6566 | TP2: 0,6529 | R:R 1:2.1">
+              Telegram
+            </button>
+          </div>
+        </article>
+      
+        
+        
+        
+        
+        
+          
+          
+          
+        
+        
+        
+        
+        
+
+        <article class="signal-card vip-signal-item"
+                 data-ativo="MXRF11"
+                 data-cat="FUNDOS"
+                 data-dir="VENDA">
+          <div class="signal-top">
+            <span class="badge badge-cat">FUNDOS</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge badge-sell">VENDA</span>
+              <span class="badge badge-open mono">R:R 1:2.2</span>
+              <span class="badge badge-vip">VIP</span>
+              
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+            <h3 class="asset-title" style="margin-bottom:10px;">MXRF11</h3>
+            <span class="mono text-green" style="font-size:0.82rem; font-weight:700;">
+              +0.00% agora
+            </span>
+          </div>
+
+          <div class="levels-grid">
+            <div class="level-box"><span>Preço de Entrada</span>8,83</div>
+            <div class="level-box"><span>Limite de Perda (Stop)</span><strong class="text-red">8,88</strong></div>
+            <div class="level-box"><span>1º Alvo (Lucro Parcial)</span><strong class="text-green">8,77</strong></div>
+            <div class="level-box"><span>2º Alvo (Lucro Cheio)</span><strong class="text-green">8,72</strong></div>
+          </div>
+
+          <!-- Visual Risk/Reward Ladder -->
+          <div class="ladder-wrap">
+            <div class="ladder-head">
+              <span class="text-red">STOP</span>
+              <span style="color:var(--text-soft);">Atual: <strong>8,83</strong></span>
+              <span class="text-green">ALVO TP2</span>
+            </div>
+            <div class="ladder-track">
+              <div class="ladder-risk-fill" style="width:31.3%;"></div>
+              <div class="ladder-gain-fill" style="left:31.3%; width:68.7%;"></div>
+              <div class="ladder-pin" style="left:31.3%;" title="Entrada"></div>
+              <div class="ladder-pin" style="left:68.8%; background:#34d399;" title="TP1"></div>
+              <div class="ladder-pin-live" style="left:31.3%;" title="Preço Atual"></div>
+            </div>
+            <div class="ladder-labels">
+              <span>SL</span>
+              <span>Entrada</span>
+              <span>TP1</span>
+              <span>TP2</span>
+            </div>
+          </div>
+
+          
+            <p style="margin:10px 0 0; font-size:0.81rem; color:#cbd5e1; line-height:1.45;">Score Analista: 96/100 | EMA9&lt;21 | RSI 50.0 | Fonte: Yahoo</p>
+          
+
+          <div style="margin-top:10px; font-size:0.74rem; color:var(--muted); display:flex; justify-content:space-between;" class="mono">
+            <span>#9 • ROBO</span>
+            <span>03/12/2026 11:14</span>
+          </div>
+
+          <div class="signal-actions" style="flex-wrap:wrap;">
+            <button type="button"
+                    class="btn btn-xs btn-ghost copy-signal-btn"
+                    style="flex:1;"
+                    data-copy="HEURÍSTIKA VIP | #9 MXRF11 (VENDA)&#10;Entrada: 8,83 | SL: 8,88&#10;TP1: 8,77 | TP2: 8,72 | R:R 1:2.2">
+              Copiar Sinal
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-electric load-calc-btn"
+                    style="flex:1;"
+                    data-id="9"
+                    data-entry="8.83"
+                    data-sl="8.88"
+                    data-tp1="8.77"
+                    data-tp2="8.72">
+              Calcular Lote
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-outline hk-share-wa"
+                    title="Compartilhar no WhatsApp"
+                    data-share="HEURÍSTIKA VIP | #9 MXRF11 (VENDA)&#10;Entrada: 8,83 | SL: 8,88&#10;TP1: 8,77 | TP2: 8,72 | R:R 1:2.2">
+              WhatsApp
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-outline hk-share-tg"
+                    title="Compartilhar no Telegram"
+                    data-share="HEURÍSTIKA VIP | #9 MXRF11 (VENDA)&#10;Entrada: 8,83 | SL: 8,88&#10;TP1: 8,77 | TP2: 8,72 | R:R 1:2.2">
+              Telegram
+            </button>
+          </div>
+        </article>
+      
+        
+        
+        
+        
+        
+          
+          
+          
+        
+        
+        
+        
+        
+
+        <article class="signal-card vip-signal-item"
+                 data-ativo="SOL/USD"
+                 data-cat="CRIPTO"
+                 data-dir="COMPRA">
+          <div class="signal-top">
+            <span class="badge badge-cat">CRIPTO</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge badge-buy">COMPRA</span>
+              <span class="badge badge-open mono">R:R 1:2.8</span>
+              <span class="badge badge-vip">VIP</span>
+              
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+            <h3 class="asset-title" style="margin-bottom:10px;">SOL/USD</h3>
+            <span class="mono text-green" style="font-size:0.82rem; font-weight:700;">
+              +1.36% agora
+            </span>
+          </div>
+
+          <div class="levels-grid">
+            <div class="level-box"><span>Preço de Entrada</span>212,50</div>
+            <div class="level-box"><span>Limite de Perda (Stop)</span><strong class="text-red">204,00</strong></div>
+            <div class="level-box"><span>1º Alvo (Lucro Parcial)</span><strong class="text-green">224,00</strong></div>
+            <div class="level-box"><span>2º Alvo (Lucro Cheio)</span><strong class="text-green">236,00</strong></div>
+          </div>
+
+          <!-- Visual Risk/Reward Ladder -->
+          <div class="ladder-wrap">
+            <div class="ladder-head">
+              <span class="text-red">STOP</span>
+              <span style="color:var(--text-soft);">Atual: <strong>215,40</strong></span>
+              <span class="text-green">ALVO TP2</span>
+            </div>
+            <div class="ladder-track">
+              <div class="ladder-risk-fill" style="width:26.6%;"></div>
+              <div class="ladder-gain-fill" style="left:26.6%; width:73.4%;"></div>
+              <div class="ladder-pin" style="left:26.6%;" title="Entrada"></div>
+              <div class="ladder-pin" style="left:62.5%; background:#34d399;" title="TP1"></div>
+              <div class="ladder-pin-live" style="left:35.6%;" title="Preço Atual"></div>
+            </div>
+            <div class="ladder-labels">
+              <span>SL</span>
+              <span>Entrada</span>
+              <span>TP1</span>
+              <span>TP2</span>
+            </div>
+          </div>
+
+          
+            <p style="margin:10px 0 0; font-size:0.81rem; color:#cbd5e1; line-height:1.45;">Tendência de alta confirmada em H1 (RSI 58).</p>
+          
+
+          <div style="margin-top:10px; font-size:0.74rem; color:var(--muted); display:flex; justify-content:space-between;" class="mono">
+            <span>#8 • ROBO</span>
+            <span>03/12/2026 09:14</span>
+          </div>
+
+          <div class="signal-actions" style="flex-wrap:wrap;">
+            <button type="button"
+                    class="btn btn-xs btn-ghost copy-signal-btn"
+                    style="flex:1;"
+                    data-copy="HEURÍSTIKA VIP | #8 SOL/USD (COMPRA)&#10;Entrada: 212,50 | SL: 204,00&#10;TP1: 224,00 | TP2: 236,00 | R:R 1:2.8">
+              Copiar Sinal
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-electric load-calc-btn"
+                    style="flex:1;"
+                    data-id="8"
+                    data-entry="212.5"
+                    data-sl="204.0"
+                    data-tp1="224.0"
+                    data-tp2="236.0">
+              Calcular Lote
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-outline hk-share-wa"
+                    title="Compartilhar no WhatsApp"
+                    data-share="HEURÍSTIKA VIP | #8 SOL/USD (COMPRA)&#10;Entrada: 212,50 | SL: 204,00&#10;TP1: 224,00 | TP2: 236,00 | R:R 1:2.8">
+              WhatsApp
+            </button>
+            <button type="button"
+                    class="btn btn-xs btn-outline hk-share-tg"
+                    title="Compartilhar no Telegram"
+                    data-share="HEURÍSTIKA VIP | #8 SOL/USD (COMPRA)&#10;Entrada: 212,50 | SL: 204,00&#10;TP1: 224,00 | TP2: 236,00 | R:R 1:2.8">
+              Telegram
+            </button>
+          </div>
+        </article>
+      
+    </div>
+
+  <!-- Histórico Completo (Recolhido estilo XM para focar nos Sinais Ativos) -->
+  <details style="margin-top:16px; padding:14px 18px;">
+    <summary style="cursor:pointer; font-weight:700; font-size:0.95rem; display:flex; justify-content:space-between; align-items:center;">
+      <span>📜 Ver histórico completo de acertos e erros (3 sinais)</span>
+      <span class="badge badge-cat">Mostrar mais</span>
+    </summary>
+    <div style="margin-top:14px;">
+  <div class="filter-toolbar" style="margin-top:10px;">
+    <div>
+      <h2 style="margin:0; font-size:1.35rem; letter-spacing:-0.02em;">Histórico Completo de Acertos e Erros</h2>
+      <span class="section-sub">Auditoria imutável com filtros instantâneos</span>
+    </div>
+    <div class="seg-group" id="vipHistStatusFilter">
+      <button type="button" class="seg-btn btn-xs active" data-status="ALL">Todos</button>
+      <button type="button" class="seg-btn btn-xs" data-status="GAIN">Apenas Gains</button>
+      <button type="button" class="seg-btn btn-xs" data-status="LOSS">Apenas Stops</button>
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-bottom:36px;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Categoria</th>
+          <th>Ativo</th>
+          <th>Direção</th>
+          <th>Entrada</th>
+          <th>Fechamento</th>
+          <th>Status</th>
+          <th>Resultado</th>
+          <th>Encerrado em</th>
+        </tr>
+      </thead>
+      <tbody id="vipHistTbody">
+        
+          
+          <tr class="vip-hist-row"
+              data-ativo="SPX500"
+              data-dir="VENDA"
+              data-outcome="LOSS">
+            <td class="mono">#7</td>
+            <td><span class="badge badge-cat">Índices</span></td>
+            <td class="mono"><strong>SPX500</strong></td>
+            <td><span class="badge badge-sell">VENDA</span></td>
+            <td class="mono">5.940,00</td>
+            <td class="mono">5.980,00</td>
+            <td>
+              
+                <span class="badge badge-loss">STOP LOSS</span>
+              
+            </td>
+            <td class="mono text-red">
+              -0.64%
+            </td>
+            <td class="mono" style="color:var(--muted); font-size:0.78rem;">03/12/2026 02:14</td>
+          </tr>
+        
+          
+          <tr class="vip-hist-row"
+              data-ativo="EUR/USD"
+              data-dir="COMPRA"
+              data-outcome="GAIN">
+            <td class="mono">#6</td>
+            <td><span class="badge badge-cat">Forex</span></td>
+            <td class="mono"><strong>EUR/USD</strong></td>
+            <td><span class="badge badge-buy">COMPRA</span></td>
+            <td class="mono">1,0520</td>
+            <td class="mono">1,0620</td>
+            <td>
+              
+                <span class="badge badge-win">GAIN TP1</span>
+              
+            </td>
+            <td class="mono text-green">
+              +0.90%
+            </td>
+            <td class="mono" style="color:var(--muted); font-size:0.78rem;">03/12/2026 00:14</td>
+          </tr>
+        
+          
+          <tr class="vip-hist-row"
+              data-ativo="BTC/USD"
+              data-dir="COMPRA"
+              data-outcome="GAIN">
+            <td class="mono">#5</td>
+            <td><span class="badge badge-cat">Cripto</span></td>
+            <td class="mono"><strong>BTC/USD</strong></td>
+            <td><span class="badge badge-buy">COMPRA</span></td>
+            <td class="mono">88.500,00</td>
+            <td class="mono">92.950,00</td>
+            <td>
+              
+                <span class="badge badge-win">GAIN TP2</span>
+              
+            </td>
+            <td class="mono text-green">
+              +4.86%
+            </td>
+            <td class="mono" style="color:var(--muted); font-size:0.78rem;">02/12/2026 13:14</td>
+          </tr>
+        
+      </tbody>
+    </table>
+  </div>
+    </div>
+  </details>
+</section>
+
+<script>
+(function initVipTerminal() {
+  // Position Size & Risk Calculator
+  const sigSelect = document.getElementById("calcSignalSelect");
+  const currSel = document.getElementById("calcCurrency");
+  const capInp = document.getElementById("calcCapital");
+  const riskInp = document.getElementById("calcRiskPct");
+  const entryInp = document.getElementById("calcEntryInput");
+  const slInp = document.getElementById("calcSlInput");
+
+  let activeTp1 = 0, activeTp2 = 0;
+
+  function fmtMoney(v) {
+    const cur = currSel.value;
+    const n = Number(v) || 0;
+    if (cur === "USD") {
+      return n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+    }
+    return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+
+  function loadSignalIntoInputs(opt) {
+    if (!opt || opt.value === "custom") return;
+    entryInp.value = opt.dataset.entry || "";
+    slInp.value = opt.dataset.sl || "";
+    activeTp1 = parseFloat(opt.dataset.tp1 || "0") || 0;
+    activeTp2 = parseFloat(opt.dataset.tp2 || "0") || 0;
+  }
+
+  function computeRisk() {
+    const capital = Math.max(0, parseFloat(capInp.value) || 0);
+    const riskPct = Math.max(0, parseFloat(riskInp.value) || 0);
+    const entry = parseFloat(entryInp.value) || 0;
+    const sl = parseFloat(slInp.value) || 0;
+
+    const riskMoney = capital * (riskPct / 100);
+    const stopDiff = Math.abs(entry - sl);
+    const stopPct = entry > 0 ? (stopDiff / entry) * 100 : 0;
+    const posSize = stopPct > 0 ? riskMoney / (stopPct / 100) : 0;
+    const units = entry > 0 ? posSize / entry : 0;
+    const leverage = capital > 0 ? posSize / capital : 0;
+
+    document.getElementById("outRiskMoney").textContent = fmtMoney(riskMoney);
+    document.getElementById("outStopDist").textContent = stopPct.toFixed(2).replace(".", ",") + "%";
+    document.getElementById("outPosSize").textContent = fmtMoney(posSize);
+    document.getElementById("outUnits").textContent = units >= 100 ? units.toFixed(2).replace(".", ",") : units.toFixed(4).replace(".", ",");
+    const levEl = document.getElementById("outLeverage");
+    levEl.textContent = leverage.toFixed(2).replace(".", ",") + "x";
+    levEl.className = "calc-stat-val tabular " + (leverage > 3 ? "text-amber" : "text-blue");
+
+    const rrBadge = document.getElementById("calcRRBadge");
+    const targetsEl = document.getElementById("outTargetsMoney");
+    if (sigSelect.value !== "custom" && stopDiff > 0 && activeTp1 > 0 && activeTp2 > 0) {
+      const r1 = Math.abs(activeTp1 - entry) / stopDiff;
+      const r2 = Math.abs(activeTp2 - entry) / stopDiff;
+      rrBadge.textContent = `R:R 1:${r2.toFixed(1)}`;
+      targetsEl.textContent = `+${fmtMoney(riskMoney * r1)} / +${fmtMoney(riskMoney * r2)}`;
+    } else {
+      rrBadge.textContent = "R:R Custom";
+      targetsEl.textContent = `+${fmtMoney(riskMoney * 1.5)} / +${fmtMoney(riskMoney * 2.5)}`;
+    }
+  }
+
+  if (sigSelect.options.length > 0 && sigSelect.options[0].value !== "custom") {
+    loadSignalIntoInputs(sigSelect.options[0]);
+  }
+  computeRisk();
+
+  sigSelect.addEventListener("change", () => {
+    loadSignalIntoInputs(sigSelect.selectedOptions[0]);
+    computeRisk();
+  });
+
+  [entryInp, slInp].forEach(el => {
+    el.addEventListener("input", () => {
+      sigSelect.value = "custom";
+      computeRisk();
+    });
+  });
+
+  [currSel, capInp, riskInp].forEach(el => el.addEventListener("input", computeRisk));
+  currSel.addEventListener("change", computeRisk);
+
+  document.querySelectorAll(".calc-cap-preset").forEach(b => {
+    b.addEventListener("click", () => { capInp.value = b.dataset.v; computeRisk(); });
+  });
+  document.querySelectorAll(".calc-risk-preset").forEach(b => {
+    b.addEventListener("click", () => { riskInp.value = b.dataset.v; computeRisk(); });
+  });
+
+  document.querySelectorAll(".load-calc-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const acc = document.getElementById("riskCalcAccordion");
+      if (acc) acc.open = true;
+      sigSelect.value = btn.dataset.id;
+      loadSignalIntoInputs(sigSelect.selectedOptions[0]);
+      computeRisk();
+      document.getElementById("riskCalcSection").scrollIntoView({ behavior: "smooth", block: "center" });
+      window.hkToast("Sinal carregado na calculadora!", "success");
+    });
+  });
+
+  document.querySelectorAll(".copy-signal-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      window.hkCopyText(btn.dataset.copy, "Parâmetros do sinal copiados!");
+    });
+  });
+
+  // Search + Direction + History Status Filters
+  const searchInp = document.getElementById("vipSearchInput");
+  let activeDir = "ALL";
+  let activeStatus = "ALL";
+
+  function applyFilters() {
+    const q = (searchInp.value || "").trim().toUpperCase();
+    let visibleOpen = 0;
+    document.querySelectorAll(".vip-signal-item").forEach(card => {
+      const matchQ = !q || card.dataset.ativo.includes(q) || card.dataset.cat.includes(q);
+      const matchDir = activeDir === "ALL" || card.dataset.dir === activeDir;
+      const show = matchQ && matchDir;
+      card.style.display = show ? "" : "none";
+      if (show) visibleOpen++;
+    });
+    const subEl = document.getElementById("openCountSub");
+    if (subEl) subEl.textContent = `${visibleOpen} ativo(s) exibido(s)`;
+
+    document.querySelectorAll(".vip-hist-row").forEach(row => {
+      const matchQ = !q || row.dataset.ativo.includes(q);
+      const matchDir = activeDir === "ALL" || row.dataset.dir === activeDir;
+      const matchSt = activeStatus === "ALL" || row.dataset.outcome === activeStatus;
+      row.style.display = (matchQ && matchDir && matchSt) ? "" : "none";
+    });
+  }
+
+  searchInp.addEventListener("input", applyFilters);
+
+  document.querySelectorAll("#vipDirFilter .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeDir = btn.dataset.dir;
+      document.querySelectorAll("#vipDirFilter .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      applyFilters();
+    });
+  });
+
+  document.querySelectorAll("#vipHistStatusFilter .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeStatus = btn.dataset.status;
+      document.querySelectorAll("#vipHistStatusFilter .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      applyFilters();
+    });
+  });
+
+  // Botão de Varredura Real (Backend Flask /api/scan-now + Varredura Ao Vivo Binance no navegador)
+  const LIVE_SIGNALS_KEY = "hk_live_scan_signals_v1";
+  const LIVE_TTL_MS = 6 * 60 * 60 * 1000; // 6 horas
+  const BINANCE_LIVE_CATALOG = [
+    { symbol: "BTC/USD", pair: "BTCUSDT", decimals: 2 },
+    { symbol: "ETH/USD", pair: "ETHUSDT", decimals: 2 },
+    { symbol: "SOL/USD", pair: "SOLUSDT", decimals: 2 },
+    { symbol: "BNB/USD", pair: "BNBUSDT", decimals: 2 },
+    { symbol: "XRP/USD", pair: "XRPUSDT", decimals: 4 },
+    { symbol: "ADA/USD", pair: "ADAUSDT", decimals: 4 },
+    { symbol: "AVAX/USD", pair: "AVAXUSDT", decimals: 2 },
+    { symbol: "LINK/USD", pair: "LINKUSDT", decimals: 2 },
+    { symbol: "DOGE/USD", pair: "DOGEUSDT", decimals: 4 },
+    { symbol: "NEAR/USD", pair: "NEARUSDT", decimals: 3 },
+  ];
+
+  function calcEmaJs(values, period) {
+    if (values.length < period) return [];
+    const k = 2 / (period + 1);
+    let sum = 0;
+    for (let i = 0; i < period; i++) sum += values[i];
+    const ema = [sum / period];
+    for (let i = period; i < values.length; i++) {
+      ema.push(values[i] * k + ema[ema.length - 1] * (1 - k));
+    }
+    return ema;
+  }
+
+  function calcRsiJs(closes, period = 14) {
+    if (closes.length <= period) return 50.0;
+    let gainSum = 0, lossSum = 0;
+    const start = closes.length - period;
+    for (let i = start; i < closes.length; i++) {
+      const d = closes[i] - closes[i - 1];
+      if (d > 0) gainSum += d;
+      else lossSum += Math.abs(d);
+    }
+    const avgGain = gainSum / period;
+    const avgLoss = lossSum / period;
+    if (avgLoss === 0) return 100.0;
+    const rs = avgGain / avgLoss;
+    return Math.round((100.0 - (100.0 / (1.0 + rs))) * 100) / 100;
+  }
+
+  function calcAtrJs(highs, lows, closes, period = 14) {
+    if (closes.length <= period) return Math.abs(closes[closes.length - 1] * 0.01);
+    const trs = [];
+    for (let i = 1; i < closes.length; i++) {
+      trs.push(Math.max(
+        highs[i] - lows[i],
+        Math.abs(highs[i] - closes[i - 1]),
+        Math.abs(lows[i] - closes[i - 1])
+      ));
+    }
+    const slice = trs.slice(-period);
+    return slice.reduce((a, b) => a + b, 0) / period;
+  }
+
+  function scoreSetupJs(direcao, closes, emaFast, emaSlow, rsi, atr, rrTp2) {
+    const preco = closes[closes.length - 1] || 1.0;
+    let score = 0;
+    const ef1 = emaFast[emaFast.length - 1], ef2 = emaFast[emaFast.length - 2];
+    const es1 = emaSlow[emaSlow.length - 1];
+    const spreadPct = (Math.abs(ef1 - es1) / Math.max(preco, 1e-6)) * 100.0;
+    const slopeOk = direcao === "COMPRA" ? (ef1 > ef2) : (ef1 < ef2);
+    const mom5 = closes.length >= 6 ? ((preco - closes[closes.length - 6]) / Math.max(closes[closes.length - 6], 1e-6)) * 100.0 : 0;
+    const momAligned = direcao === "COMPRA" ? (mom5 > 0) : (mom5 < 0);
+    score += Math.min(15.0, spreadPct * 25.0);
+    if (slopeOk) score += 10.0;
+    if (momAligned) score += 10.0;
+
+    if (direcao === "COMPRA") {
+      score += (rsi >= 50 && rsi <= 64) ? 25 : (rsi >= 45 && rsi < 69) ? 16 : 8;
+    } else {
+      score += (rsi >= 36 && rsi <= 50) ? 25 : (rsi > 31 && rsi <= 55) ? 16 : 8;
+    }
+
+    const atrPct = (atr / Math.max(preco, 1e-6)) * 100.0;
+    score += (atrPct >= 0.25 && atrPct <= 2.5) ? 20 : (atrPct >= 0.10 && atrPct <= 4.5) ? 12 : 5;
+    score += (rrTp2 >= 2.0) ? 20 : (rrTp2 >= 1.5) ? 12 : 4;
+    return Math.max(0, Math.min(100, Math.round(score)));
+  }
+
+  function fmtUsdJs(val, dec) {
+    return "$ " + Number(val).toLocaleString("pt-BR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+
+  function bindDynamicCardActions(card) {
+    card.querySelectorAll(".copy-signal-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (window.hkCopyText) window.hkCopyText(btn.dataset.copy, "Parâmetros do sinal copiados!");
+      });
+    });
+    card.querySelectorAll(".load-calc-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const acc = document.getElementById("riskCalcAccordion");
+        if (acc) acc.open = true;
+        if (document.getElementById("calcEntry")) document.getElementById("calcEntry").value = btn.dataset.entry;
+        if (document.getElementById("calcSl")) document.getElementById("calcSl").value = btn.dataset.sl;
+        if (document.getElementById("calcTp1")) document.getElementById("calcTp1").value = btn.dataset.tp1;
+        if (document.getElementById("calcTp2")) document.getElementById("calcTp2").value = btn.dataset.tp2;
+        if (typeof computeRisk === "function") computeRisk();
+        const sec = document.getElementById("riskCalcSection");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+    card.querySelectorAll(".hk-share-wa").forEach(btn => {
+      btn.addEventListener("click", () => {
+        window.open("https://wa.me/?text=" + encodeURIComponent(btn.dataset.share || ""), "_blank", "noopener");
+      });
+    });
+    card.querySelectorAll(".hk-share-tg").forEach(btn => {
+      btn.addEventListener("click", () => {
+        window.open("https://t.me/share/url?url=" + encodeURIComponent(window.location.href) + "&text=" + encodeURIComponent(btn.dataset.share || ""), "_blank", "noopener");
+      });
+    });
+  }
+
+  function buildLiveSignalCard(sig) {
+    const dec = sig.decimals || 2;
+    const isBuy = sig.direcao === "COMPRA";
+    const riskDist = Math.abs(sig.entrada - sig.sl);
+    const rrVal = riskDist > 0 ? Math.abs(sig.tp2 - sig.entrada) / riskDist : 0;
+    const totalSpan = isBuy ? (sig.tp2 - sig.sl) : (sig.sl - sig.tp2);
+    const rawEntry = totalSpan > 0 ? ((isBuy ? (sig.entrada - sig.sl) : (sig.sl - sig.entrada)) / totalSpan) * 100 : 30;
+    const rawTp1 = totalSpan > 0 ? ((isBuy ? (sig.tp1 - sig.sl) : (sig.sl - sig.tp1)) / totalSpan) * 100 : 65;
+    const entryPct = Math.max(8, Math.min(82, rawEntry));
+    const tp1Pct = Math.max(entryPct + 6, Math.min(95, rawTp1));
+    const shareText = `HEURÍSTIKA VIP | AO VIVO ${sig.ativo} (${sig.direcao})\nEntrada: ${fmtUsdJs(sig.entrada, dec)} | SL: ${fmtUsdJs(sig.sl, dec)}\nTP1: ${fmtUsdJs(sig.tp1, dec)} | TP2: ${fmtUsdJs(sig.tp2, dec)} | R:R 1:${rrVal.toFixed(1)}`;
+
+    const art = document.createElement("article");
+    art.className = "signal-card vip-signal-item hk-live-scanned-card";
+    art.dataset.ativo = sig.ativo.toUpperCase();
+    art.dataset.cat = "CRIPTO";
+    art.dataset.dir = sig.direcao;
+    art.style.borderColor = "rgba(16, 185, 129, 0.55)";
+    art.innerHTML = `
+      <div class="signal-top">
+        <span class="badge badge-cat">CRIPTO</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="badge ${isBuy ? "badge-buy" : "badge-sell"}">${sig.direcao}</span>
+          <span class="badge badge-open mono">R:R 1:${rrVal.toFixed(1)}</span>
+          <span class="badge badge-vip" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.45);">AO VIVO • BINANCE</span>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+        <h3 class="asset-title" style="margin-bottom:10px;">${sig.ativo}</h3>
+        <span class="mono text-green" style="font-size:0.82rem; font-weight:700;">Score ${sig.score}/100</span>
+      </div>
+      <div class="levels-grid">
+        <div class="level-box"><span>Preço de Entrada</span>${fmtUsdJs(sig.entrada, dec)}</div>
+        <div class="level-box"><span>Limite de Perda (Stop)</span><strong class="text-red">${fmtUsdJs(sig.sl, dec)}</strong></div>
+        <div class="level-box"><span>1º Alvo (Lucro Parcial)</span><strong class="text-green">${fmtUsdJs(sig.tp1, dec)}</strong></div>
+        <div class="level-box"><span>2º Alvo (Lucro Cheio)</span><strong class="text-green">${fmtUsdJs(sig.tp2, dec)}</strong></div>
+      </div>
+      <div class="ladder-wrap">
+        <div class="ladder-head">
+          <span class="text-red">STOP</span>
+          <span style="color:var(--text-soft);">Atual: <strong>${fmtUsdJs(sig.entrada, dec)}</strong></span>
+          <span class="text-green">ALVO TP2</span>
+        </div>
+        <div class="ladder-track">
+          <div class="ladder-risk-fill" style="width:${entryPct.toFixed(1)}%;"></div>
+          <div class="ladder-gain-fill" style="left:${entryPct.toFixed(1)}%; width:${(100 - entryPct).toFixed(1)}%;"></div>
+          <div class="ladder-pin" style="left:${entryPct.toFixed(1)}%;" title="Entrada"></div>
+          <div class="ladder-pin" style="left:${tp1Pct.toFixed(1)}%; background:#34d399;" title="TP1"></div>
+          <div class="ladder-pin-live" style="left:${entryPct.toFixed(1)}%;" title="Preço Atual"></div>
+        </div>
+        <div class="ladder-labels"><span>SL</span><span>Entrada</span><span>TP1</span><span>TP2</span></div>
+      </div>
+      <p style="margin:10px 0 0; font-size:0.81rem; color:#cbd5e1; line-height:1.45;">${sig.observacao}</p>
+      <div style="margin-top:10px; font-size:0.74rem; color:var(--muted); display:flex; justify-content:space-between;" class="mono">
+        <span>LIVE • BINANCE 15m</span>
+        <span>${sig.criado_em}</span>
+      </div>
+      <div class="signal-actions" style="flex-wrap:wrap;">
+        <button type="button" class="btn btn-xs btn-ghost copy-signal-btn" style="flex:1;">Copiar Sinal</button>
+        <button type="button" class="btn btn-xs btn-electric load-calc-btn" style="flex:1;"
+                data-entry="${sig.entrada}" data-sl="${sig.sl}" data-tp1="${sig.tp1}" data-tp2="${sig.tp2}">Calcular Lote</button>
+        <button type="button" class="btn btn-xs btn-outline hk-share-wa">WhatsApp</button>
+        <button type="button" class="btn btn-xs btn-outline hk-share-tg">Telegram</button>
+      </div>
+    `;
+    art.querySelector(".copy-signal-btn").dataset.copy = shareText;
+    art.querySelector(".hk-share-wa").dataset.share = shareText;
+    art.querySelector(".hk-share-tg").dataset.share = shareText;
+    bindDynamicCardActions(art);
+    return art;
+  }
+
+  function renderSavedLiveSignals() {
+    const grid = document.getElementById("vipOpenGrid");
+    if (!grid) return;
+    grid.querySelectorAll(".hk-live-scanned-card").forEach(el => el.remove());
+    let saved = [];
+    try {
+      const raw = JSON.parse(localStorage.getItem(LIVE_SIGNALS_KEY) || "[]");
+      const now = Date.now();
+      saved = Array.isArray(raw) ? raw.filter(s => s && (now - (s.ts || 0)) < LIVE_TTL_MS) : [];
+    } catch (e) { saved = []; }
+
+    const clearBtn = document.getElementById("btnClearLiveSignals");
+    if (clearBtn) clearBtn.style.display = saved.length ? "inline-flex" : "none";
+
+    const existingOpen = new Set(
+      Array.from(grid.querySelectorAll(".vip-signal-item:not(.hk-live-scanned-card)")).map(c => c.dataset.ativo)
+    );
+    const toRender = saved.filter(s => !existingOpen.has(s.ativo.toUpperCase()));
+    toRender.slice().reverse().forEach(sig => {
+      grid.prepend(buildLiveSignalCard(sig));
+    });
+    const emptyMsg = document.getElementById("vipEmptyOpenMsg");
+    if (emptyMsg && grid.querySelectorAll(".vip-signal-item").length > 0) {
+      emptyMsg.style.display = "none";
+    }
+    applyFilters();
+  }
+
+  const btnClearLive = document.getElementById("btnClearLiveSignals");
+  if (btnClearLive) {
+    btnClearLive.addEventListener("click", () => {
+      try { localStorage.removeItem(LIVE_SIGNALS_KEY); } catch (e) {}
+      renderSavedLiveSignals();
+      if (window.hkToast) window.hkToast("Sinais da varredura ao vivo removidos da tela.", "info");
+    });
+  }
+
+  renderSavedLiveSignals();
+
+  async function runLiveBrowserBinanceScan() {
+    const statusEl = document.getElementById("liveScanStatusText");
+    const tasks = BINANCE_LIVE_CATALOG.map(async (item) => {
+      const url = `https://api.binance.com/api/v3/klines?symbol=${item.pair}&interval=15m&limit=60`;
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const rows = await r.json();
+      if (!Array.isArray(rows) || rows.length < 25) return null;
+      const highs = rows.map(k => parseFloat(k[2]));
+      const lows = rows.map(k => parseFloat(k[3]));
+      const closes = rows.map(k => parseFloat(k[4]));
+
+      const emaFast = calcEmaJs(closes, 9);
+      const emaSlow = calcEmaJs(closes, 21);
+      if (emaFast.length < 2 || emaSlow.length < 2) return null;
+
+      const fastCurr = emaFast[emaFast.length - 1], fastPrev = emaFast[emaFast.length - 2];
+      const slowCurr = emaSlow[emaSlow.length - 1], slowPrev = emaSlow[emaSlow.length - 2];
+      const rsi = calcRsiJs(closes, 14);
+      const atr = calcAtrJs(highs, lows, closes, 14);
+      const preco = closes[closes.length - 1];
+
+      let direcao = null;
+      if (((fastPrev <= slowPrev && fastCurr > slowCurr) || (fastCurr > slowCurr && rsi >= 45 && rsi <= 70)) && rsi < 70) {
+        direcao = "COMPRA";
+      } else if (((fastPrev >= slowPrev && fastCurr < slowCurr) || (fastCurr < slowCurr && rsi >= 30 && rsi <= 55)) && rsi > 30) {
+        direcao = "VENDA";
+      }
+      if (!direcao) return null;
+
+      const atrSafe = Math.max(atr, preco * 0.004);
+      const sl = direcao === "COMPRA" ? preco - 1.5 * atrSafe : preco + 1.5 * atrSafe;
+      const tp1 = direcao === "COMPRA" ? preco + 1.8 * atrSafe : preco - 1.8 * atrSafe;
+      const tp2 = direcao === "COMPRA" ? preco + 3.2 * atrSafe : preco - 3.2 * atrSafe;
+      const riskDist = Math.abs(preco - sl);
+      const rrTp2 = riskDist > 0 ? Math.abs(tp2 - preco) / riskDist : 0;
+      const score = scoreSetupJs(direcao, closes, emaFast, emaSlow, rsi, atrSafe, rrTp2);
+      if (score < 60) return null;
+
+      const nowStr = new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      return {
+        ativo: item.symbol,
+        decimals: item.decimals,
+        direcao,
+        entrada: Number(preco.toFixed(item.decimals)),
+        sl: Number(sl.toFixed(item.decimals)),
+        tp1: Number(tp1.toFixed(item.decimals)),
+        tp2: Number(tp2.toFixed(item.decimals)),
+        score,
+        observacao: `Score Analista: ${score}/100 | EMA9${direcao === "COMPRA" ? ">" : "<"}21 | RSI ${rsi.toFixed(1)} | Fonte: Binance 15m (ao vivo)`,
+        criado_em: nowStr,
+        ts: Date.now(),
+      };
+    });
+
+    const settled = await Promise.allSettled(tasks);
+    const okCount = settled.filter(x => x.status === "fulfilled").length;
+    const found = settled
+      .filter(x => x.status === "fulfilled" && x.value)
+      .map(x => x.value)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4);
+
+    if (okCount === 0) {
+      if (statusEl) statusEl.textContent = "Sem resposta da API pública da Binance agora. Verifique sua conexão ou use o servidor local (run.ps1).";
+      if (window.hkToast) window.hkToast("Não foi possível consultar a Binance agora. Verifique sua internet.", "warning");
+      return;
+    }
+
+    const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    if (found.length > 0) {
+      try { localStorage.setItem(LIVE_SIGNALS_KEY, JSON.stringify(found)); } catch (e) {}
+      renderSavedLiveSignals();
+      const msg = `Varredura ao vivo (${hora}): ${okCount} criptos analisadas na Binance — ${found.length} setup(s) real(is) com Score ≥ 60 exibido(s) abaixo!`;
+      if (statusEl) statusEl.textContent = msg;
+      if (window.hkToast) window.hkToast("✅ " + msg, "success");
+    } else {
+      const msg = `Varredura ao vivo (${hora}): ${okCount} criptos analisadas na Binance — nenhum novo setup atingiu Score ≥ 60 neste momento (mercado lateral).`;
+      if (statusEl) statusEl.textContent = msg;
+      if (window.hkToast) window.hkToast(msg, "info");
+    }
+  }
+
+  let isScanning = false;
+  document.querySelectorAll(".btn-trigger-scan").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (isScanning) return;
+      isScanning = true;
+
+      const allBtns = document.querySelectorAll(".btn-trigger-scan");
+      allBtns.forEach(b => {
+        b.disabled = true;
+        b.style.opacity = "0.75";
+      });
+
+      const icon = document.getElementById("scanBtnIcon");
+      const text = document.getElementById("scanBtnText");
+      if (icon) icon.textContent = "⏳";
+      if (text) text.textContent = "Varrendo mercado...";
+
+      if (window.hkToast) window.hkToast("⚡ Consultando cotações reais de mercado...", "info");
+
+      try {
+        const resp = await fetch("/api/scan-now", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" }
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.ok) {
+            if (window.hkToast) window.hkToast(data.message || "Varredura concluída!", "success");
+            setTimeout(() => window.location.reload(), 1200);
+            return;
+          }
+        }
+      } catch (err) {
+        // Sem backend Flask local -> segue para varredura real ao vivo via Binance
+      }
+
+      try {
+        await runLiveBrowserBinanceScan();
+      } finally {
+        allBtns.forEach(b => {
+          b.disabled = false;
+          b.style.opacity = "1";
+        });
+        if (icon) icon.textContent = "⚡";
+        if (text) text.textContent = "Executar Varredura";
+        isScanning = false;
+      }
+    });
+  });
+})();
+</script>
+
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner" style="flex-wrap:wrap; gap:12px;">
+      <span>Heurístika • Heurística Financeira &amp; Auditoria Quantitativa</span>
+      <div style="display:flex; gap:14px; align-items:center; font-size:0.78rem;">
+        <a href="../admin/" style="color:var(--muted);">Painel Admin</a>
+        <a href="#pt" data-static-lang="pt" style="color:var(--muted);">PT</a>
+        <a href="#en" data-static-lang="en" style="color:var(--muted);">EN</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.hkToast = function(message, type = "success") {
+      const container = document.getElementById("hkToastContainer");
+      if (!container) return;
+      const el = document.createElement("div");
+      el.className = `hk-toast hk-toast-${type}`;
+      el.innerHTML = `<span class="hk-toast-dot"></span><span></span>`;
+      el.querySelector("span:last-child").textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.add("show"));
+      setTimeout(() => {
+        el.classList.remove("show");
+        setTimeout(() => el.remove(), 240);
+      }, 2800);
+    };
+
+    window.hkCopyText = async function(text, okMsg = "Copiado para a área de transferência!") {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        window.hkToast(okMsg, "success");
+        return true;
+      } catch (e) {
+        window.hkToast("Não foi possível copiar automaticamente.", "warning");
+        return false;
+      }
+    };
+
+    document.addEventListener("click", (e) => {
+      const waBtn = e.target.closest(".hk-share-wa");
+      if (waBtn) {
+        const txt = waBtn.getAttribute("data-share") || "";
+        window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+        return;
+      }
+      const tgBtn = e.target.closest(".hk-share-tg");
+      if (tgBtn) {
+        const txt = tgBtn.getAttribute("data-share") || "";
+        window.open("https://t.me/share/url?url=" + encodeURIComponent(window.location.href) + "&text=" + encodeURIComponent(txt), "_blank", "noopener");
+      }
+    });
+
+    (function initSubtleCardGlow() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const spotlight = document.getElementById("cursorSpotlight");
+      window.addEventListener("mousemove", (e) => {
+        const mx = e.clientX;
+        const my = e.clientY;
+        if (spotlight) {
+          spotlight.style.setProperty("--mx", mx + "px");
+          spotlight.style.setProperty("--my", my + "px");
+        }
+        const card = e.target.closest(".source-card, .signal-card, .plan-card, .inst-card, .terminal-window, .term-panel");
+        if (card) {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--cx", (mx - rect.left) + "px");
+          card.style.setProperty("--cy", (my - rect.top) + "px");
+        }
+      }, { passive: true });
+    })();
+  </script>
+
+<script id="hkStaticPagesRuntime">
+(function() {
+  window.HK_STATIC_PAGES = true;
+  const PREFIX = "..";
+  const PAGE_KIND = "vip";
+  const VIP_KEY = "hk_static_vip_v1";
+  const ADMIN_KEY = "hk_static_admin_v1";
+  const STUDENT_KEY = "hk_static_student_v1";
+  const CERTS_KEY = "hk_static_certs_v1";
+  const QUESTIONS = [];
+
+  function getVipSession() {
+    try { return JSON.parse(localStorage.getItem(VIP_KEY) || "null"); }
+    catch (e) { return null; }
+  }
+
+  // Sincroniza botões de topo (Entrar vs Terminal VIP / Sair) e logout VIP
+  const vipSess = getVipSession();
+  document.querySelectorAll('[data-static-vip-logout="1"], a[href$="/logout"]').forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      try { localStorage.removeItem(VIP_KEY); } catch (err) {}
+      window.location.href = PREFIX + "/index.html";
+    });
+  });
+
+  // Permite acesso direto ao Terminal VIP e Varredura sem login
+  document.querySelectorAll('.nav-cta a[href$="/login/"]').forEach(a => {
+    a.textContent = "Sinais VIP";
+    a.setAttribute("href", PREFIX + "/vip/");
+    a.classList.remove("btn-outline");
+    a.classList.add("btn-electric");
+  });
+
+  if (PAGE_KIND === "home") {
+    document.querySelectorAll(".vip-lock-overlay").forEach(ov => {
+      const p = ov.querySelector("p");
+      if (p) p.textContent = "Acesso liberado sem login! Abra o Terminal VIP para ver os parâmetros completos e executar varredura.";
+      const a = ov.querySelector("a.btn");
+      if (a) {
+        a.textContent = "Ver Sinais no Terminal VIP →";
+        a.setAttribute("href", PREFIX + "/vip/");
+      }
+    });
+  }
+
+  // Se estiver na página demo de carteiras mas já logado como VIP/Anual, abre a versão desbloqueada
+  if (PAGE_KIND === "carteiras_demo" && vipSess) {
+    window.location.replace(PREFIX + "/carteiras/anual.html");
+    return;
+  }
+
+  // Página de Login VIP (/login/)
+  if (PAGE_KIND === "login") {
+    document.querySelectorAll('form[action$="/login"], form').forEach(form => {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = form.querySelector('[name="identificador"]');
+        const raw = (input ? input.value : "").trim();
+        if (!raw || raw.length < 3) {
+          if (window.hkToast) window.hkToast("Informe seu e-mail ou código de acesso VIP.", "warning");
+          return;
+        }
+        const upper = raw.toUpperCase();
+        const validCodes = ["VIP-VITALICIO", "VITALICIO", "VIP-DEMO-2026", "ANUAL-2026", "ADMIN123", "VIP-2026", "HEURISTIKA-VIP", "LSSCHNEIDER24"];
+        const isEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw);
+        if (!isEmail && !validCodes.includes(upper) && !upper.startsWith("VIP-")) {
+          if (window.hkToast) window.hkToast("Código inválido. Use seu código Vitalício (VIP-VITALICIO) ou e-mail cadastrado.", "warning");
+          return;
+        }
+        const subObj = {
+          nome: isEmail ? raw.split("@")[0] : "Acesso Master Vitalício",
+          contato: raw,
+          plano: "Vitalício",
+          codigo_acesso: isEmail ? "VIP-VITALICIO" : upper,
+        };
+        try { localStorage.setItem(VIP_KEY, JSON.stringify(subObj)); } catch (err) {}
+        const params = new URLSearchParams(window.location.search);
+        const next = params.get("next") || "";
+        if (next === "carteiras") {
+          window.location.href = PREFIX + "/carteiras/anual.html";
+        } else {
+          window.location.href = PREFIX + "/vip/";
+        }
+      });
+    });
+  }
+
+  // Página do Painel Admin (/admin/)
+  if (PAGE_KIND === "admin") {
+    const gate = document.getElementById("staticAdminGate");
+    const content = document.getElementById("staticAdminContent");
+    const form = document.getElementById("staticAdminLoginForm");
+    function checkAdminAuth() {
+      const ok = sessionStorage.getItem(ADMIN_KEY) === "1";
+      if (gate) gate.style.display = ok ? "none" : "block";
+      if (content) content.style.display = ok ? "block" : "none";
+    }
+    form?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pwd = (document.getElementById("staticAdminPwd")?.value || "").trim();
+      if (pwd === "admin123") {
+        sessionStorage.setItem(ADMIN_KEY, "1");
+        checkAdminAuth();
+        if (window.hkToast) window.hkToast("Painel Administrativo desbloqueado!", "success");
+      } else {
+        if (window.hkToast) window.hkToast("Senha administrativa incorreta.", "warning");
+      }
+    });
+    document.querySelectorAll('form[action$="/admin/logout"]').forEach(f => {
+      f.addEventListener("submit", (e) => {
+        e.preventDefault();
+        sessionStorage.removeItem(ADMIN_KEY);
+        window.location.href = PREFIX + "/index.html";
+      });
+    });
+    checkAdminAuth();
+  }
+
+  // Filtro client-side de categorias na Vitrine e no Terminal VIP
+  document.querySelectorAll('a[href*="?categoria="]').forEach(link => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href") || "";
+      const m = href.match(/categoria=([^&#]+)/);
+      if (!m) return;
+      e.preventDefault();
+      const cat = decodeURIComponent(m[1].replace(/\+/g, " "));
+      document.querySelectorAll('a[href*="?categoria="]').forEach(a => {
+        a.classList.toggle("active", a === link);
+      });
+      document.querySelectorAll(".signal-card").forEach(card => {
+        const cardCat = (card.dataset.cat || card.querySelector(".badge-cat")?.textContent || "").trim();
+        if (!cardCat || card.classList.contains("module-card-item")) return;
+        card.style.display = (cat === "Todos" || cardCat.toUpperCase() === cat.toUpperCase()) ? "" : "none";
+      });
+      document.querySelectorAll("#histTable tbody tr, #vipHistTable tbody tr").forEach(row => {
+        const firstTd = row.querySelector("td");
+        const rowCat = firstTd ? firstTd.textContent.trim() : "";
+        row.style.display = (cat === "Todos" || !rowCat || rowCat.toUpperCase() === cat.toUpperCase()) ? "" : "none";
+      });
+    });
+  });
+
+  if (PAGE_KIND !== "academia") return;
+
+  function esc(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function maskId(doc, email) {
+    const d = String(doc || "").trim();
+    if (d) {
+      const digits = d.replace(/\D/g, "");
+      if (digits.length === 11) return `***.${digits.slice(3, 6)}.${digits.slice(6, 9)}-**`;
+      if (d.length > 4) return `${d.slice(0, 2)}***${d.slice(-2)}`;
+      return "***";
+    }
+    const mail = String(email || "").trim();
+    if (mail.includes("@")) {
+      const [local, domain] = mail.split("@");
+      return `${local.slice(0, 2)}***@${domain}`;
+    }
+    return "Verificado";
+  }
+
+  function loadStudent() {
+    try { return JSON.parse(localStorage.getItem(STUDENT_KEY) || "null"); }
+    catch (e) { return null; }
+  }
+  function saveStudent(st) {
+    try { localStorage.setItem(STUDENT_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function loadCerts() {
+    try { return JSON.parse(localStorage.getItem(CERTS_KEY) || "[]"); }
+    catch (e) { return []; }
+  }
+  function saveCerts(list) {
+    try { localStorage.setItem(CERTS_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  const cadastroEl = document.getElementById("cadastro");
+  const staticArea = document.getElementById("staticStudentArea");
+  const studentNameBadge = document.getElementById("staticStudentBadge");
+  const logoutBtn = document.getElementById("staticLogoutBtn");
+  const certsHost = document.getElementById("staticCertsHost");
+  const resultHost = document.getElementById("staticResultHost");
+  const certModal = document.getElementById("staticCertModal");
+
+  function openCertificateView(cert, student) {
+    if (!certModal) return;
+    const masked = maskId(student?.documento, student?.email);
+    certModal.innerHTML = `
+      <div class="panel cert-print-card" style="padding:36px; border:2px solid rgba(16, 185, 129, 0.55); background:radial-gradient(circle at top right, rgba(16,185,129,0.12), var(--surface) 60%); margin-bottom:28px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:22px; padding-bottom:16px; border-bottom:1px solid var(--border);">
+          <strong style="font-size:1.18rem;">Heurístika Academia Quantitativa</strong>
+          <span class="badge badge-buy">AUTENTICIDADE VERIFICADA</span>
+        </div>
+        <div class="mono" style="font-size:0.78rem; color:#34d399; letter-spacing:0.12em;">CERTIFICADO DE CONCLUSÃO &amp; PROFICIÊNCIA QUANTITATIVA</div>
+        <h2 style="margin:10px 0 16px; font-size:clamp(1.6rem, 3vw, 2.3rem);">${esc(student?.nome || "Aluno Heurístika")}</h2>
+        <p style="font-size:0.96rem; color:var(--text-soft); line-height:1.7; margin-bottom:22px;">
+          Concluiu com êxito a trilha educacional e foi aprovado(a) no <strong>Exame Avançado de Heurística Financeira, Gestão de Risco Quantitativa, Alocação Multi-Horizonte e Derivativos</strong>, obtendo aproveitamento de <strong class="text-green">${Math.round(cert.nota_pct)}% (${cert.acertos}/${cert.total} questões)</strong>.
+        </p>
+        <div class="kpi-grid" style="margin-bottom:22px;">
+          <div class="kpi-card"><div class="kpi-label">Código Verificador</div><div class="kpi-value" style="font-size:1.05rem; color:#34d399;">${esc(cert.codigo)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Data de Emissão</div><div class="kpi-value" style="font-size:1.05rem;">${esc(cert.emitido_em)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Identificação</div><div class="kpi-value" style="font-size:1.02rem;">${esc(masked)}</div></div>
+        </div>
+        <div class="no-print" style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-electric" onclick="window.print()">Imprimir / Salvar PDF</button>
+          <button type="button" class="btn btn-sm btn-outline" id="closeStaticCertBtn">Fechar Visualização</button>
+        </div>
+      </div>
+    `;
+    certModal.style.display = "block";
+    certModal.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("closeStaticCertBtn")?.addEventListener("click", () => {
+      certModal.style.display = "none";
+    });
+  }
+
+  function renderCertsList(student) {
+    if (!certsHost) return;
+    const certs = loadCerts().filter(c => c.email === student?.email);
+    if (!certs.length) {
+      certsHost.innerHTML = "";
+      return;
+    }
+    certsHost.innerHTML = `
+      <div class="panel" style="margin-bottom:24px; border-color:rgba(16,185,129,0.4);">
+        <h2 style="margin:0 0 12px; font-size:1.15rem;">Seus Certificados Emitidos</h2>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${certs.map((c, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--surface-2); padding:12px 14px; border-radius:10px; border:1px solid var(--border);">
+              <div>
+                <strong class="mono text-green">${esc(c.codigo)}</strong>
+                <span style="color:var(--muted); font-size:0.84rem; margin-left:8px;">Nota: ${Math.round(c.nota_pct)}% (${c.acertos}/${c.total}) • Emitido em ${esc(c.emitido_em)}</span>
+              </div>
+              <button type="button" class="btn btn-sm btn-electric open-static-cert-btn" data-cert-idx="${idx}">Abrir Certificado ↗</button>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    certsHost.querySelectorAll(".open-static-cert-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const c = certs[Number(btn.dataset.certIdx || 0)];
+        if (c) openCertificateView(c, student);
+      });
+    });
+  }
+
+  function syncAuthUi() {
+    const st = loadStudent();
+    const goExamBtns = document.querySelectorAll('a[href="#cadastro"], a[href="#prova"]');
+    if (st && st.nome && st.email) {
+      if (cadastroEl) cadastroEl.style.display = "none";
+      if (staticArea) staticArea.style.display = "block";
+      if (studentNameBadge) studentNameBadge.textContent = "ALUNO: " + String(st.nome).toUpperCase();
+      goExamBtns.forEach(a => a.setAttribute("href", "#prova"));
+      renderCertsList(st);
+    } else {
+      if (cadastroEl) cadastroEl.style.display = "";
+      if (staticArea) staticArea.style.display = "none";
+      goExamBtns.forEach(a => a.setAttribute("href", "#cadastro"));
+    }
+  }
+
+  document.querySelectorAll('form[action$="/academia/cadastro"]').forEach(form => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nome = (form.querySelector('[name="nome"]')?.value || "").trim();
+      const email = (form.querySelector('[name="email"]')?.value || "").trim().toLowerCase();
+      const documento = (form.querySelector('[name="documento"]')?.value || "").trim();
+      const pin = (form.querySelector('[name="pin"]')?.value || "").trim();
+      if (nome.length < 3 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || pin.length < 4) {
+        if (window.hkToast) window.hkToast("Preencha nome completo, e-mail válido e PIN de 4+ dígitos.", "warning");
+        return;
+      }
+      saveStudent({ nome, email, documento, pin });
+      syncAuthUi();
+      if (window.hkToast) window.hkToast(`Cadastro concluído, ${nome}! Prova liberada.`, "success");
+      document.getElementById("prova")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  document.querySelectorAll('form[action$="/academia/login"]').forEach(form => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = (form.querySelector('[name="email"]')?.value || "").trim().toLowerCase();
+      const pin = (form.querySelector('[name="pin"]')?.value || "").trim();
+      const existing = loadStudent();
+      if (existing && existing.email === email && existing.pin === pin) {
+        syncAuthUi();
+        if (window.hkToast) window.hkToast(`Bem-vindo(a) de volta, ${existing.nome}!`, "success");
+        document.getElementById("prova")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (email.includes("@") && pin.length >= 4) {
+        const guessedName = existing?.nome || email.split("@")[0];
+        saveStudent({ nome: guessedName, email, documento: existing?.documento || "", pin });
+        syncAuthUi();
+        if (window.hkToast) window.hkToast(`Acesso liberado para ${guessedName}!`, "success");
+        document.getElementById("prova")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        if (window.hkToast) window.hkToast("Informe um e-mail válido e seu PIN de 4+ dígitos.", "warning");
+      }
+    });
+  });
+
+  logoutBtn?.addEventListener("click", () => {
+    try { localStorage.removeItem(STUDENT_KEY); } catch (e) {}
+    if (resultHost) resultHost.innerHTML = "";
+    if (certModal) certModal.style.display = "none";
+    syncAuthUi();
+    if (window.hkToast) window.hkToast("Você saiu da conta de aluno.", "success");
+  });
+
+  const examForm = document.getElementById("examForm");
+  if (examForm) {
+    examForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const st = loadStudent();
+      if (!st) {
+        if (window.hkToast) window.hkToast("Cadastre-se antes de enviar a prova.", "warning");
+        return;
+      }
+      let acertos = 0;
+      const revisao = [];
+      for (const q of QUESTIONS) {
+        const checked = examForm.querySelector(`input[name="${q.id}"]:checked`);
+        if (!checked) return;
+        const val = checked.value.toLowerCase();
+        const ok = val === q.correta;
+        if (ok) acertos++;
+        revisao.push({
+          enunciado: q.enunciado,
+          acertou: ok,
+          resposta_usuario: val.toUpperCase(),
+          correta: q.correta.toUpperCase(),
+          explicacao: q.explicacao,
+        });
+      }
+      const total = QUESTIONS.length || 10;
+      const nota_pct = Math.round((acertos / total) * 1000) / 10;
+      const aprovado = nota_pct >= 70;
+      let certObj = null;
+      if (aprovado) {
+        const hex1 = Math.floor(1000 + Math.random() * 9000).toString(16).toUpperCase();
+        const hex2 = Math.floor(1000 + Math.random() * 9000).toString(16).toUpperCase();
+        const now = new Date();
+        const dtStr = now.toLocaleDateString("pt-BR") + " " + now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        certObj = {
+          codigo: `CERT-HRK-${hex1}-${hex2}`,
+          nota_pct,
+          acertos,
+          total,
+          emitido_em: dtStr,
+          email: st.email,
+        };
+        const allCerts = loadCerts();
+        allCerts.unshift(certObj);
+        saveCerts(allCerts);
+        renderCertsList(st);
+      }
+
+      if (resultHost) {
+        resultHost.innerHTML = `
+          <div class="panel" style="margin-bottom:28px; border-color:${aprovado ? 'rgba(16,185,129,0.5)' : 'rgba(255,71,87,0.45)'};" id="resultado-prova">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+              <div>
+                <span class="badge ${aprovado ? 'badge-buy' : 'badge-loss'}">
+                  ${aprovado ? 'APROVADO NA CERTIFICAÇÃO' : 'NÃO APROVADO (MÍNIMO 70%)'}
+                </span>
+                <h2 style="margin:8px 0 0;">Nota Final: ${Math.round(nota_pct)}% (${acertos}/${total})</h2>
+              </div>
+              ${certObj ? `<button type="button" class="btn btn-electric" id="viewLatestStaticCertBtn">Visualizar Certificado (${esc(certObj.codigo)})</button>` : ''}
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${revisao.map(r => `
+                <div style="background:var(--surface-2); padding:10px 12px; border-radius:8px; font-size:0.84rem;">
+                  <strong class="${r.acertou ? 'text-green' : 'text-red'}">${r.acertou ? '✓ CORRETA' : '✕ INCORRETA'}</strong> — ${esc(r.enunciado)}
+                  <div class="mono" style="font-size:0.76rem; color:var(--text-soft); margin-top:4px;">
+                    Sua resposta: <strong>${esc(r.resposta_usuario)}</strong>${!r.acertou ? ` • Correta: <strong class="text-green">${esc(r.correta)}</strong>` : ''}
+                  </div>
+                  <div style="color:var(--muted); margin-top:4px;">${esc(r.explicacao)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        document.getElementById("viewLatestStaticCertBtn")?.addEventListener("click", () => {
+          if (certObj) openCertificateView(certObj, st);
+        });
+        document.getElementById("resultado-prova")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      if (window.hkToast) {
+        window.hkToast(
+          aprovado
+            ? `Parabéns! Aprovado com ${Math.round(nota_pct)}%. Certificado emitido!`
+            : `Nota: ${Math.round(nota_pct)}%. Atingir 70% (7/10) para emitir certificado.`,
+          aprovado ? "success" : "warning"
+        );
+      }
+    });
+  }
+
+  syncAuthUi();
+})();
+</script>
+
+</body>
+</html>
